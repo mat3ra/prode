@@ -28,6 +28,7 @@ export type ExchangeCorrelation = {
 export type PseudopotentialFilter = {
     searchText?: string;
     appName?: string;
+    appVersion?: string;
     type?: string;
     exchangeCorrelation?: ExchangeCorrelation;
     elements?: string[];
@@ -128,6 +129,29 @@ class PseudopotentialMetaProperty extends MetaProperty<Schema> implements Schema
         return pseudos.filter((pseudo) => elements.includes(pseudo.element));
     }
 
+    /**
+     * Release line of an application version, e.g. "5.4.4" -> "5.4".
+     */
+    static getReleaseLine(appVersion: string) {
+        return appVersion.split(".").slice(0, 2).join(".");
+    }
+
+    /**
+     * Keeps only the VASP pseudos of the application's release line, e.g. VASP 5.4.4 never gets
+     * the 5.2 POTCARs. Pseudos without a version, such as user uploads, are kept.
+     */
+    static filterByAppVersion(
+        pseudos: PseudopotentialMetaProperty[],
+        appName: string | undefined,
+        appVersion: string,
+    ) {
+        if (appName !== "vasp") {
+            return pseudos;
+        }
+        const releaseLine = this.getReleaseLine(appVersion);
+        return pseudos.filter((pseudo) => !pseudo.version || pseudo.version === releaseLine);
+    }
+
     /** Apply several filters at once.
      * @example
      * // filter object
@@ -153,6 +177,12 @@ class PseudopotentialMetaProperty extends MetaProperty<Schema> implements Schema
                     filteredPseudos = this.safelyFilterRawDataBySearchText(filteredPseudos, fValue);
                 } else if (fKey === "appName") {
                     filteredPseudos = this.filterByAppName(filteredPseudos, fValue);
+                } else if (fKey === "appVersion") {
+                    filteredPseudos = this.filterByAppVersion(
+                        filteredPseudos,
+                        pseudoFilter.appName,
+                        fValue,
+                    );
                 } else if (fKey === "type") {
                     filteredPseudos = this.filterByType(filteredPseudos, fValue);
                 }
@@ -183,9 +213,13 @@ class PseudopotentialMetaProperty extends MetaProperty<Schema> implements Schema
     }
 
     /**
-     * Prioritizes pseudos with 'default' and '5.2' (version) in path (VASP)
+     * Prioritizes pseudos with 'default' and the given release line (e.g. '5.4') in path (VASP).
+     * Without a version nothing is prioritized.
      */
-    static sortByPathVASP(pseudos: PseudopotentialMetaProperty[], version = "5.2") {
+    static sortByPathVASP(pseudos: PseudopotentialMetaProperty[], version?: string) {
+        if (!version) {
+            return pseudos.concat([]);
+        }
         return pseudos.concat([]).sort((a, b) => {
             if (a.path.includes("default") && a.path.includes(version)) {
                 return -1;
@@ -197,9 +231,13 @@ class PseudopotentialMetaProperty extends MetaProperty<Schema> implements Schema
         });
     }
 
-    static sortByPathApplicationSpecific(pseudos: PseudopotentialMetaProperty[], appName?: string) {
+    static sortByPathApplicationSpecific(
+        pseudos: PseudopotentialMetaProperty[],
+        appName?: string,
+        appVersion?: string,
+    ) {
         if (appName === "vasp") {
-            return this.sortByPathVASP(pseudos);
+            return this.sortByPathVASP(pseudos, appVersion && this.getReleaseLine(appVersion));
         }
         return pseudos;
     }

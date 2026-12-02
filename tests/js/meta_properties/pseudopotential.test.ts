@@ -109,14 +109,18 @@ describe("PseudopotentialMetaProperty", () => {
             }),
         ];
 
-        const vaspResult = Pseudopotential.sortByPathVASP(vaspPseudos);
+        const vaspResult = Pseudopotential.sortByPathVASP(vaspPseudos, "5.2");
         expect(vaspResult).to.have.length(3);
         expect(vaspResult).to.be.an("array");
         // The C pseudopotential with "default" and "5.2" should be first
         expect(vaspResult[0].path).to.include("default");
         expect(vaspResult[0].path).to.include("5.2");
 
-        const vaspAppResult = Pseudopotential.sortByPathApplicationSpecific(vaspPseudos, "vasp");
+        const vaspAppResult = Pseudopotential.sortByPathApplicationSpecific(
+            vaspPseudos,
+            "vasp",
+            "5.2.0",
+        );
         expect(vaspAppResult[0].path).to.equal(vaspResult[0].path);
 
         const espressoAppResult = Pseudopotential.sortByPathApplicationSpecific(
@@ -232,6 +236,50 @@ describe("PseudopotentialMetaProperty", () => {
             const sorted = Pseudopotential.sortByPathApplicationSpecific(pseudosByApp, "q3");
             expect(sorted.map((pseudo) => pseudo.path)).to.deep.equal(
                 pseudosByApp.map((pseudo) => pseudo.path),
+            );
+        });
+    });
+
+    describe("appVersion filter", () => {
+        const vaspPseudo = (path: string, version?: string) =>
+            new Pseudopotential({
+                exchangeCorrelation,
+                element: "Si",
+                hash: path,
+                path,
+                apps: ["vasp"],
+                source: "vasp",
+                type: "paw" as const,
+                ...(version ? { version } : {}),
+            } as ConstructorParameters<typeof Pseudopotential>[0]);
+
+        const vaspPseudos = [
+            vaspPseudo("/export/share/pseudo/si/gga/pbe/vasp/5.2/paw/default/POTCAR", "5.2"),
+            vaspPseudo("/export/share/pseudo/si/gga/pbe/vasp/5.4/paw/default/POTCAR", "5.4"),
+            vaspPseudo("/dropbox/user/pseudos/si/POTCAR"),
+        ];
+
+        it("keeps VASP pseudos of the release line of the application version", () => {
+            const filtered = Pseudopotential.applyPseudoFilters(vaspPseudos, {
+                appName: "vasp",
+                appVersion: "5.4.4",
+            });
+            expect(filtered.map((pseudo) => pseudo.version)).to.deep.equal(["5.4", undefined]);
+        });
+
+        it("keeps pseudos of other applications untouched", () => {
+            const espressoPseudos = pseudos.filter((pseudo) => pseudo.apps.includes("espresso"));
+            const filtered = Pseudopotential.applyPseudoFilters(espressoPseudos, {
+                appName: "espresso",
+                appVersion: "6.3.0",
+            });
+            expect(filtered).to.have.length(espressoPseudos.length);
+        });
+
+        it("prioritizes nothing for VASP when no version is given", () => {
+            const sorted = Pseudopotential.sortByPathVASP(vaspPseudos);
+            expect(sorted.map((pseudo) => pseudo.path)).to.deep.equal(
+                vaspPseudos.map((pseudo) => pseudo.path),
             );
         });
     });
