@@ -119,7 +119,7 @@ describe("PseudopotentialMetaProperty", () => {
         const vaspAppResult = Pseudopotential.sortByPathApplicationSpecific(
             vaspPseudos,
             "vasp",
-            "5.2.0",
+            "5.2",
         );
         expect(vaspAppResult[0].path).to.equal(vaspResult[0].path);
 
@@ -240,7 +240,7 @@ describe("PseudopotentialMetaProperty", () => {
         });
     });
 
-    describe("appVersion filter", () => {
+    describe("VASP sorting by pseudopotential version", () => {
         const vaspPseudo = (path: string, version?: string) =>
             new Pseudopotential({
                 exchangeCorrelation,
@@ -259,21 +259,13 @@ describe("PseudopotentialMetaProperty", () => {
             vaspPseudo("/dropbox/user/pseudos/si/POTCAR"),
         ];
 
-        it("keeps VASP pseudos of the release line of the application version", () => {
-            const filtered = Pseudopotential.applyPseudoFilters(vaspPseudos, {
-                appName: "vasp",
-                appVersion: "5.4.4",
-            });
-            expect(filtered.map((pseudo) => pseudo.version)).to.deep.equal(["5.4", undefined]);
-        });
-
-        it("keeps pseudos of other applications untouched", () => {
-            const espressoPseudos = pseudos.filter((pseudo) => pseudo.apps.includes("espresso"));
-            const filtered = Pseudopotential.applyPseudoFilters(espressoPseudos, {
-                appName: "espresso",
-                appVersion: "6.3.0",
-            });
-            expect(filtered).to.have.length(espressoPseudos.length);
+        it("puts the default pseudo of the given version first", () => {
+            const sorted = Pseudopotential.sortByPathApplicationSpecific(
+                vaspPseudos,
+                "vasp",
+                "5.4",
+            );
+            expect(sorted[0].path).to.equal(vaspPseudos[1].path);
         });
 
         it("prioritizes nothing for VASP when no version is given", () => {
