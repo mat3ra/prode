@@ -43,18 +43,18 @@ PropertyName = SimpleNamespace(
 
 def add_fermi_energy_to_properties(properties: List[dict], fermi_energy_properties: List[dict]) -> List[dict]:
     """
-    Sets `fermiEnergy` on each property to the value of the first Fermi energy property.
+    Returns copies of `properties` with `fermiEnergy` set to the value of the first Fermi energy property.
 
     Args:
-        properties (List[dict]): Property documents to extend.
+        properties (List[dict]): Property documents to extend, e.g. `band_structure` and `density_of_states`.
         fermi_energy_properties (List[dict]): `fermi_energy` property documents; only the first is used.
 
     Returns:
-        List[dict]: Copies of `properties` with `fermiEnergy` added, None when `fermi_energy_properties` is empty.
-            The value is copied unchanged, so it is in the unit of the first property's `units` field (no conversion).
+        List[dict]: The property documents with a `fermiEnergy` key. `fermiEnergy` is None when
+            `fermi_energy_properties` is empty or its first item has no `value`. The key holds a bare number, converted
+            to no unit and carrying no `units` key; the unit is that of `fermi_energy_properties[0]["units"]`.
 
-    Raises:
-        AttributeError: If an item of `fermi_energy_properties` is not a dict.
+    Does not raise: an empty `fermi_energy_properties` yields `fermiEnergy` None on every property.
     """
     fermi_energy = fermi_energy_properties[0].get("value") if fermi_energy_properties else None
     return [{**property_data, "fermiEnergy": fermi_energy} for property_data in properties]
