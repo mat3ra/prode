@@ -47,6 +47,7 @@ import ThermalCorrectionToEnthalpyProperty from "./properties/scalar/ThermalCorr
 import TotalEnergyProperty from "./properties/scalar/TotalEnergyProperty";
 import TotalForcesProperty from "./properties/scalar/TotalForceProperty";
 import ValenceBandOffsetProperty from "./properties/scalar/ValenceBandOffsetProperty";
+import WorkFunctionProperty from "./properties/scalar/WorkFunctionProperty";
 import ZeroPointEnergyProperty from "./properties/scalar/ZeroPointEnergyProperty";
 import AtomicForcesProperty from "./properties/tensor/AtomicForcesProperty";
 import MagneticMomentsProperty from "./properties/tensor/MagneticMomentsProperty";
@@ -99,6 +100,7 @@ type PropertyClassMap = {
         | Constructor<ValenceBandOffsetProperty>
         | Constructor<SchottkyBarrierHeightPTypeProperty>
         | Constructor<SchottkyBarrierHeightNTypeProperty>
+        | Constructor<WorkFunctionProperty>
         | Constructor<IonizationPotentialElementalProperty>
         | Constructor<FileContentProperty>
         | Constructor<DielectricTensorProperty>
@@ -156,6 +158,7 @@ const PROPERTY_CLASS_MAP: PropertyClassMap = {
     [ValenceBandOffsetProperty.propertyName]: ValenceBandOffsetProperty,
     [SchottkyBarrierHeightPTypeProperty.propertyName]: SchottkyBarrierHeightPTypeProperty,
     [SchottkyBarrierHeightNTypeProperty.propertyName]: SchottkyBarrierHeightNTypeProperty,
+    [WorkFunctionProperty.propertyName]: WorkFunctionProperty,
     [IonizationPotentialElementalProperty.propertyName]: IonizationPotentialElementalProperty,
     [FileContentProperty.propertyName]: FileContentProperty,
     [DielectricTensorProperty.propertyName]: DielectricTensorProperty,

@@ -53,7 +53,7 @@
         "@babel/eslint-parser": "^7.29.13",
         "@mat3ra/code": "^2026.11.25-0",
         "@mat3ra/eslint-config": "^2026.7.12-0",
-        "@mat3ra/esse": "^2026.11.25-0",
+        "@mat3ra/esse": "https://github.com/mat3ra/esse/releases/download/wip-0be5d25/esse.tgz",
         "@mat3ra/made": "^2026.11.25-0",
         "@mat3ra/tsconfig": "2024.6.3-0",
         "@types/lodash": "^4.17.27",
