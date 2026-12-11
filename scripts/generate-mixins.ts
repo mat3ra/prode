@@ -98,6 +98,7 @@ const OUTPUT_PATHS = {
         "src/js/generated/SchottkyBarrierHeightPTypePropertySchemaMixin.ts",
     "properties-directory/scalar/schottky-barrier-height-n":
         "src/js/generated/SchottkyBarrierHeightNTypePropertySchemaMixin.ts",
+    "properties-directory/scalar/work-function": "src/js/generated/WorkFunctionPropertySchemaMixin.ts",
     "properties-directory/scalar/zero-point-energy":
         "src/js/generated/ZeroPointEnergyPropertySchemaMixin.ts",
     "properties-directory/structural/atomic-forces":
