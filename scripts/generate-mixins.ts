@@ -68,6 +68,8 @@ const OUTPUT_PATHS = {
         "src/js/generated/TotalEnergyContributionsPropertySchemaMixin.ts",
     "properties-directory/non-scalar/formation-energy-contributions":
         "src/js/generated/FormationEnergyContributionsPropertySchemaMixin.ts",
+    "properties-directory/non-scalar/effective-mass":
+        "src/js/generated/EffectiveMassPropertySchemaMixin.ts",
     "properties-directory/scalar/fermi-energy":
         "src/js/generated/FermiEnergyPropertySchemaMixin.ts",
     "properties-directory/scalar/homo-energy": "src/js/generated/HOMOEnergyPropertySchemaMixin.ts",
@@ -98,6 +100,10 @@ const OUTPUT_PATHS = {
         "src/js/generated/SchottkyBarrierHeightPTypePropertySchemaMixin.ts",
     "properties-directory/scalar/schottky-barrier-height-n":
         "src/js/generated/SchottkyBarrierHeightNTypePropertySchemaMixin.ts",
+    "properties-directory/scalar/specific-contact-resistivity-p":
+        "src/js/generated/SpecificContactResistivityPTypePropertySchemaMixin.ts",
+    "properties-directory/scalar/specific-contact-resistivity-n":
+        "src/js/generated/SpecificContactResistivityNTypePropertySchemaMixin.ts",
     "properties-directory/scalar/zero-point-energy":
         "src/js/generated/ZeroPointEnergyPropertySchemaMixin.ts",
     "properties-directory/structural/atomic-forces":

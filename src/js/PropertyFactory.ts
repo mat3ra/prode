@@ -7,6 +7,7 @@ import type {
 
 import PseudopotentialProperty from "./meta_properties/PseudopotentialMetaProperty";
 import type MetaProperty from "./MetaProperty";
+import EffectiveMassProperty from "./properties/array-of-objects/EffectiveMassProperty";
 import FormationEnergyContributionsProperty from "./properties/array-of-objects/FormationEnergyContributionsProperty";
 import AveragePotentialProfileProperty from "./properties/non-scalar/AveragePotentialProfileProperty";
 import BandGapsProperty from "./properties/non-scalar/BandGapsProperty";
@@ -41,6 +42,8 @@ import PressureProperty from "./properties/scalar/PressureProperty";
 import ReactionEnergyBarrierProperty from "./properties/scalar/ReactionEnergyBarrierProperty";
 import SchottkyBarrierHeightNTypeProperty from "./properties/scalar/SchottkyBarrierHeightNTypeProperty";
 import SchottkyBarrierHeightPTypeProperty from "./properties/scalar/SchottkyBarrierHeightPTypeProperty";
+import SpecificContactResistivityNTypeProperty from "./properties/scalar/SpecificContactResistivityNTypeProperty";
+import SpecificContactResistivityPTypeProperty from "./properties/scalar/SpecificContactResistivityPTypeProperty";
 import SurfaceEnergyProperty from "./properties/scalar/SurfaceEnergyProperty";
 import ThermalCorrectionToEnergyProperty from "./properties/scalar/ThermalCorrectionToEnergyProperty";
 import ThermalCorrectionToEnthalpyProperty from "./properties/scalar/ThermalCorrectionToEnthalpyProperty";
@@ -79,6 +82,7 @@ type PropertyClassMap = {
         | Constructor<ZeroPointEnergyProperty>
         | Constructor<TotalEnergyContributionsProperty>
         | Constructor<FormationEnergyContributionsProperty>
+        | Constructor<EffectiveMassProperty>
         | Constructor<AtomicForcesProperty>
         | Constructor<StressTensorProperty>
         | Constructor<DensityOfStatesProperty>
@@ -99,6 +103,8 @@ type PropertyClassMap = {
         | Constructor<ValenceBandOffsetProperty>
         | Constructor<SchottkyBarrierHeightPTypeProperty>
         | Constructor<SchottkyBarrierHeightNTypeProperty>
+        | Constructor<SpecificContactResistivityPTypeProperty>
+        | Constructor<SpecificContactResistivityNTypeProperty>
         | Constructor<IonizationPotentialElementalProperty>
         | Constructor<FileContentProperty>
         | Constructor<DielectricTensorProperty>
@@ -136,6 +142,7 @@ const PROPERTY_CLASS_MAP: PropertyClassMap = {
     [ZeroPointEnergyProperty.propertyName]: ZeroPointEnergyProperty,
     [TotalEnergyContributionsProperty.propertyName]: TotalEnergyContributionsProperty,
     [FormationEnergyContributionsProperty.propertyName]: FormationEnergyContributionsProperty,
+    [EffectiveMassProperty.propertyName]: EffectiveMassProperty,
     [AtomicForcesProperty.propertyName]: AtomicForcesProperty,
     [StressTensorProperty.propertyName]: StressTensorProperty,
     [DensityOfStatesProperty.propertyName]: DensityOfStatesProperty,
@@ -156,6 +163,8 @@ const PROPERTY_CLASS_MAP: PropertyClassMap = {
     [ValenceBandOffsetProperty.propertyName]: ValenceBandOffsetProperty,
     [SchottkyBarrierHeightPTypeProperty.propertyName]: SchottkyBarrierHeightPTypeProperty,
     [SchottkyBarrierHeightNTypeProperty.propertyName]: SchottkyBarrierHeightNTypeProperty,
+    [SpecificContactResistivityPTypeProperty.propertyName]: SpecificContactResistivityPTypeProperty,
+    [SpecificContactResistivityNTypeProperty.propertyName]: SpecificContactResistivityNTypeProperty,
     [IonizationPotentialElementalProperty.propertyName]: IonizationPotentialElementalProperty,
     [FileContentProperty.propertyName]: FileContentProperty,
     [DielectricTensorProperty.propertyName]: DielectricTensorProperty,
