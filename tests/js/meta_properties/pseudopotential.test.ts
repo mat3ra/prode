@@ -109,14 +109,18 @@ describe("PseudopotentialMetaProperty", () => {
             }),
         ];
 
-        const vaspResult = Pseudopotential.sortByPathVASP(vaspPseudos);
+        const vaspResult = Pseudopotential.sortByPathVASP(vaspPseudos, "5.2");
         expect(vaspResult).to.have.length(3);
         expect(vaspResult).to.be.an("array");
         // The C pseudopotential with "default" and "5.2" should be first
         expect(vaspResult[0].path).to.include("default");
         expect(vaspResult[0].path).to.include("5.2");
 
-        const vaspAppResult = Pseudopotential.sortByPathApplicationSpecific(vaspPseudos, "vasp");
+        const vaspAppResult = Pseudopotential.sortByPathApplicationSpecific(
+            vaspPseudos,
+            "vasp",
+            "5.2",
+        );
         expect(vaspAppResult[0].path).to.equal(vaspResult[0].path);
 
         const espressoAppResult = Pseudopotential.sortByPathApplicationSpecific(
@@ -232,6 +236,42 @@ describe("PseudopotentialMetaProperty", () => {
             const sorted = Pseudopotential.sortByPathApplicationSpecific(pseudosByApp, "q3");
             expect(sorted.map((pseudo) => pseudo.path)).to.deep.equal(
                 pseudosByApp.map((pseudo) => pseudo.path),
+            );
+        });
+    });
+
+    describe("VASP sorting by pseudopotential version", () => {
+        const vaspPseudo = (path: string, version?: string) =>
+            new Pseudopotential({
+                exchangeCorrelation,
+                element: "Si",
+                hash: path,
+                path,
+                apps: ["vasp"],
+                source: "vasp",
+                type: "paw" as const,
+                ...(version ? { version } : {}),
+            } as ConstructorParameters<typeof Pseudopotential>[0]);
+
+        const vaspPseudos = [
+            vaspPseudo("/export/share/pseudo/si/gga/pbe/vasp/5.2/paw/default/POTCAR", "5.2"),
+            vaspPseudo("/export/share/pseudo/si/gga/pbe/vasp/5.4/paw/default/POTCAR", "5.4"),
+            vaspPseudo("/dropbox/user/pseudos/si/POTCAR"),
+        ];
+
+        it("puts the default pseudo of the given version first", () => {
+            const sorted = Pseudopotential.sortByPathApplicationSpecific(
+                vaspPseudos,
+                "vasp",
+                "5.4",
+            );
+            expect(sorted[0].path).to.equal(vaspPseudos[1].path);
+        });
+
+        it("prioritizes nothing for VASP when no version is given", () => {
+            const sorted = Pseudopotential.sortByPathVASP(vaspPseudos);
+            expect(sorted.map((pseudo) => pseudo.path)).to.deep.equal(
+                vaspPseudos.map((pseudo) => pseudo.path),
             );
         });
     });

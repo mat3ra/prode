@@ -183,9 +183,13 @@ class PseudopotentialMetaProperty extends MetaProperty<Schema> implements Schema
     }
 
     /**
-     * Prioritizes pseudos with 'default' and '5.2' (version) in path (VASP)
+     * Prioritizes pseudos with 'default' and the given pseudopotential version (e.g. '5.4') in
+     * path (VASP). Without a version nothing is prioritized.
      */
-    static sortByPathVASP(pseudos: PseudopotentialMetaProperty[], version = "5.2") {
+    static sortByPathVASP(pseudos: PseudopotentialMetaProperty[], version?: string) {
+        if (!version) {
+            return pseudos.concat([]);
+        }
         return pseudos.concat([]).sort((a, b) => {
             if (a.path.includes("default") && a.path.includes(version)) {
                 return -1;
@@ -197,9 +201,13 @@ class PseudopotentialMetaProperty extends MetaProperty<Schema> implements Schema
         });
     }
 
-    static sortByPathApplicationSpecific(pseudos: PseudopotentialMetaProperty[], appName?: string) {
+    static sortByPathApplicationSpecific(
+        pseudos: PseudopotentialMetaProperty[],
+        appName?: string,
+        pseudopotentialVersion?: string,
+    ) {
         if (appName === "vasp") {
-            return this.sortByPathVASP(pseudos);
+            return this.sortByPathVASP(pseudos, pseudopotentialVersion);
         }
         return pseudos;
     }
