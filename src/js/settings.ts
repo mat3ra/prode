@@ -54,6 +54,7 @@ export enum PropertyName {
     valence_band_offset = "valence_band_offset",
     schottky_barrier_height_p = "schottky_barrier_height_p",
     schottky_barrier_height_n = "schottky_barrier_height_n",
+    work_function = "work_function",
     ionization_potential = "ionization_potential",
     pseudopotential = "pseudopotential",
     boundary_conditions = "boundary_conditions",
