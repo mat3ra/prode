@@ -22,7 +22,6 @@ classifiers = [
 dependencies = [
     "pydantic>=2.7.1",
     "mat3ra-esse"
-
 ]
 
 [project.optional-dependencies]
