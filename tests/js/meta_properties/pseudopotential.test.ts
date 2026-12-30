@@ -275,4 +275,69 @@ describe("PseudopotentialMetaProperty", () => {
             );
         });
     });
+
+    describe("suggested cutoffs", () => {
+        const standardCutoff = (value: number) => [
+            { accuracy_level: "standard" as const, value, unit: "Ry" as const },
+        ];
+
+        const createPseudopotential = (
+            type: "us" | "nc" | "paw",
+            cutoffs?: { wavefunction?: number; density?: number },
+        ) =>
+            new Pseudopotential({
+                exchangeCorrelation,
+                element: "Si",
+                hash: "hash",
+                path: `/path/to/si/${type}/upf`,
+                apps: ["espresso"],
+                source: "test",
+                type,
+                cutoffs: cutoffs && {
+                    wavefunction:
+                        cutoffs.wavefunction === undefined
+                            ? undefined
+                            : [
+                                  ...standardCutoff(cutoffs.wavefunction),
+                                  {
+                                      accuracy_level: "high",
+                                      value: 2 * cutoffs.wavefunction,
+                                      unit: "Ry",
+                                  },
+                              ],
+                    density:
+                        cutoffs.density === undefined ? undefined : standardCutoff(cutoffs.density),
+                },
+            });
+
+        it("returns the suggested cutoff at an accuracy level", () => {
+            const pseudo = createPseudopotential("nc", { wavefunction: 36 });
+            expect(pseudo.getSuggestedCutoff("wavefunction")).to.equal(36);
+            expect(pseudo.getSuggestedCutoff("wavefunction", "high")).to.equal(72);
+        });
+
+        it("returns 0 when no cutoff is suggested", () => {
+            const pseudo = createPseudopotential("nc");
+            expect(pseudo.getSuggestedCutoff("wavefunction")).to.equal(0);
+            expect(pseudo.getSuggestedCutoff("wavefunction", "low")).to.equal(0);
+            expect(pseudo.getSuggestedDensityCutoff()).to.equal(0);
+        });
+
+        it("prefers a suggested density cutoff", () => {
+            const pseudo = createPseudopotential("nc", { wavefunction: 36, density: 150 });
+            expect(pseudo.getSuggestedDensityCutoff()).to.equal(150);
+        });
+
+        it("derives the density cutoff from the wavefunction cutoff by pseudopotential type", () => {
+            expect(
+                createPseudopotential("nc", { wavefunction: 36 }).getSuggestedDensityCutoff(),
+            ).to.equal(144);
+            expect(
+                createPseudopotential("paw", { wavefunction: 20 }).getSuggestedDensityCutoff(),
+            ).to.equal(80);
+            expect(
+                createPseudopotential("us", { wavefunction: 36 }).getSuggestedDensityCutoff(),
+            ).to.equal(288);
+        });
+    });
 });

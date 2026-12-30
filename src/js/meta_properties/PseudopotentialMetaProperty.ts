@@ -12,6 +12,16 @@ type RawDataObject = {
     path: string;
 };
 
+type SuggestedCutoffs = NonNullable<Schema["cutoffs"]>;
+
+/** Plane-wave expansion a cutoff applies to: "wavefunction" or "density". */
+export type CutoffEntity = keyof SuggestedCutoffs;
+
+/** Accuracy level of a suggested cutoff: "standard", "high" or "low". */
+export type CutoffAccuracyLevel = NonNullable<
+    SuggestedCutoffs["wavefunction"]
+>[number]["accuracy_level"];
+
 enum CompatibleExchangeCorrelationKey {
     hse06 = "hse06",
 }
@@ -42,6 +52,16 @@ class PseudopotentialMetaProperty extends MetaProperty<Schema> implements Schema
         hse06: ["pbe", "hse06"],
     };
 
+    /**
+     * Density cutoff as a multiple of the wavefunction cutoff, by pseudopotential type, used when a
+     * pseudopotential suggests no density cutoff: ultrasoft ones need a harder augmentation charge.
+     */
+    static readonly densityToWavefunctionCutoffRatio: Partial<Record<Schema["type"], number>> = {
+        us: 8,
+    };
+
+    static readonly defaultDensityToWavefunctionCutoffRatio = 4;
+
     readonly name = PropertyName.pseudopotential;
 
     constructor(config: Omit<Schema, "name">) {
@@ -50,6 +70,33 @@ class PseudopotentialMetaProperty extends MetaProperty<Schema> implements Schema
 
     get isCustom() {
         return this.source === "user";
+    }
+
+    /**
+     * Cutoff the pseudopotential suggests for one plane-wave expansion at an accuracy level, in Ry;
+     * 0 when it suggests none.
+     */
+    getSuggestedCutoff(
+        cutoffEntity: CutoffEntity,
+        accuracyLevel: CutoffAccuracyLevel = "standard",
+    ): number {
+        const cutoffs = this.cutoffs?.[cutoffEntity] || [];
+        return cutoffs.find((cutoff) => cutoff.accuracy_level === accuracyLevel)?.value ?? 0;
+    }
+
+    /**
+     * Suggested density cutoff in Ry, derived from the suggested wavefunction cutoff when the
+     * pseudopotential suggests no density cutoff; 0 when it suggests neither.
+     */
+    getSuggestedDensityCutoff(accuracyLevel: CutoffAccuracyLevel = "standard"): number {
+        const densityCutoff = this.getSuggestedCutoff("density", accuracyLevel);
+        if (densityCutoff > 0) {
+            return densityCutoff;
+        }
+        const ratio =
+            PseudopotentialMetaProperty.densityToWavefunctionCutoffRatio[this.type] ??
+            PseudopotentialMetaProperty.defaultDensityToWavefunctionCutoffRatio;
+        return this.getSuggestedCutoff("wavefunction", accuracyLevel) * ratio;
     }
 
     /**
