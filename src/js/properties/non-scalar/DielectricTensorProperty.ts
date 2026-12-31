@@ -4,8 +4,8 @@ import type { Constructor } from "@mat3ra/code/dist/js/utils/types";
 import type { DielectricTensorPropertySchema } from "@mat3ra/esse/dist/js/types";
 import type { Options } from "highcharts";
 import zip from "lodash/zip";
-import type { FormatterScope } from "src/js/charts/highcharts";
 
+import type { FormatterScope } from "../../charts/highcharts";
 import {
     type DielectricTensorPropertySchemaMixin,
     dielectricTensorPropertySchemaMixin,
