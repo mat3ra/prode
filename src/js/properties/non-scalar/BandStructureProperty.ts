@@ -1,10 +1,10 @@
 /* eslint-disable class-methods-use-this */
 // eslint-disable-next-line max-classes-per-file
-import { math as codeJSMath } from "@mat3ra/code/dist/js/math";
 import { deepClone } from "@mat3ra/code/dist/js/utils";
 import type { Constructor } from "@mat3ra/code/dist/js/utils/types";
 import type { BandStructurePropertySchema } from "@mat3ra/esse/dist/js/types";
 import type { KPointPath } from "@mat3ra/made/dist/js/lattice/reciprocal/lattice_reciprocal";
+import { Utils } from "@mat3ra/utils";
 import type { Options, PlotLines } from "highcharts";
 import zip from "lodash/zip";
 
@@ -74,7 +74,7 @@ export class BandStructureConfig extends HighChartsConfig {
             if (!p || !Array.isArray(p)) return [];
 
             return p.map((c) => {
-                return codeJSMath.roundValueToNDecimals(c, _POINT_COORDINATES_PRECISION_);
+                return Utils.math.roundValueToNDecimals(c, _POINT_COORDINATES_PRECISION_);
             });
         });
     }
@@ -84,7 +84,7 @@ export class BandStructureConfig extends HighChartsConfig {
         let pointsDistanceSum = 0;
         return listOfPoints.map((el, idx, arr) => {
             if (idx !== 0) {
-                const distance = codeJSMath.vDist(el, arr[idx - 1]);
+                const distance = Utils.math.vDist(el, arr[idx - 1]);
                 pointsDistanceSum += Number(distance);
             }
             return pointsDistanceSum;
@@ -97,7 +97,7 @@ export class BandStructureConfig extends HighChartsConfig {
         point: number[],
         tolerance = 10 ** -_POINT_COORDINATES_PRECISION_,
     ): number {
-        return xDataArray.findIndex((p) => codeJSMath.vEqualWithTolerance(p, point, tolerance));
+        return xDataArray.findIndex((p) => Utils.math.vEqualWithTolerance(p, point, tolerance));
     }
 
     // create config for vertical lines at high symmetry points
